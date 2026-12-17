@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sipariş">
+<title>Sipariş Formu</title>
+<style>
+  :root { --bg:#0b1120; --card:#151f35; --card2:#1c2944; --line:#2a3a5c; --ink:#f1f5f9; --mute:#8b9bb8; --logo:#818cf8; --desen:#34d399; --wa:#22c55e; }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; padding-bottom: 96px; overflow-x: clip; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+  header { padding: calc(22px + env(safe-area-inset-top)) 0 6px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: -.3px; }
+  header p { margin: 4px 0 0; color: var(--mute); font-size: 14px; }
+  .field { margin-top: 14px; }
+  .field input { width: 100%; padding: 13px 14px; background: var(--card); border: 1px solid var(--line); color: var(--ink); border-radius: 12px; font-size: 16px; }
+  .field input:focus { outline: 2px solid var(--logo); outline-offset: 1px; }
+  .field.err input { border-color: #f87171; animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  h2 { font-size: 13px; font-weight: 700; color: var(--mute); margin: 22px 0 10px; }
+  .models { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .chip { position: relative; background: var(--card); border: 1px solid var(--line); color: var(--ink); border-radius: 12px; padding: 12px 6px; font-size: 13px; font-weight: 650; cursor: pointer; text-align: center; transition: background .15s, border-color .15s, transform .1s; }
+  .chip small { display: block; font-size: 10px; color: var(--mute); font-weight: 600; margin-bottom: 1px; }
+  .chip:active { transform: scale(.96); }
+  .chip.sel { background: #312e81; border-color: var(--logo); }
+  .chip .cnt { position: absolute; top: -7px; right: -5px; background: var(--desen); color: #052e16; font-size: 11px; font-weight: 800; border-radius: 10px; padding: 1px 7px; display: none; }
+  .chip.has .cnt { display: block; }
+  .panel { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .panel-head { padding: 14px 14px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .panel-head b { font-size: 18px; }
+  .panel-head span { color: var(--mute); font-size: 13px; white-space: nowrap; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 14px; background: var(--bg); padding: 4px; border-radius: 12px; }
+  .tab { border: none; background: none; color: var(--mute); font-weight: 700; font-size: 15px; padding: 10px; border-radius: 9px; cursor: pointer; transition: background .15s, color .15s; }
+  .tab.on[data-t=logo] { background: var(--logo); color: #1e1b4b; }
+  .tab.on[data-t=desen] { background: var(--desen); color: #052e16; }
+  .tab em { font-style: normal; font-size: 12px; opacity: .8; }
+  .list { padding: 0 8px 8px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 8px; border-radius: 12px; transition: background .15s; }
+  .row + .row { border-top: 1px solid #1f2c47; }
+  .row.on { background: #0f3b2e; border-top-color: transparent; }
+  .row.on + .row { border-top-color: transparent; }
+  .name { flex: 1; display: flex; align-items: center; gap: 10px; font-weight: 550; cursor: pointer; padding: 6px 0; user-select: none; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; flex: none; border: 2px solid rgba(255,255,255,.25); }
+  .ctl { display: flex; align-items: center; gap: 4px; flex: none; }
+  .q { width: 40px; height: 40px; border-radius: 10px; border: none; background: var(--card2); color: var(--ink); font-size: 20px; font-weight: 700; cursor: pointer; transition: transform .1s, background .1s; }
+  .q:active { transform: scale(.88); background: var(--logo); }
+  .n { width: 46px; height: 40px; text-align: center; background: var(--bg); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; font-size: 16px; font-weight: 700; }
+  .row.on .n { border-color: var(--desen); color: #6ee7b7; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(11,17,32,.92); backdrop-filter: blur(10px); border-top: 1px solid var(--line); z-index: 5; }
+  .bar .wrap { display: flex; align-items: center; gap: 12px; padding: 0; }
+  .tot { flex: 1; }
+  .tot b { font-size: 22px; display: inline-block; }
+  .tot small { display: block; color: var(--mute); font-size: 12px; }
+  .pop { animation: pop .25s ease; }
+  @keyframes pop { 50% { transform: scale(1.3); } }
+  .btn { border: none; border-radius: 12px; padding: 14px 18px; font-weight: 700; font-size: 15px; cursor: pointer; color: #fff; text-decoration: none; text-align: center; transition: transform .1s, opacity .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn.off { opacity: .4; }
+  .b-main { background: var(--logo); color: #1e1b4b; }
+  .b-copy { background: var(--card2); }
+  .b-wa { background: var(--wa); color: #052e16; }
+  .shade { position: fixed; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 8; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 86vh; background: var(--card); border-radius: 20px 20px 0 0; transform: translateY(105%); transition: transform .28s ease; z-index: 9; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+  body.open .shade { opacity: 1; pointer-events: auto; }
+  body.open .sheet { transform: none; }
+  .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 4px; }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 16px 10px; }
+  .sheet-head b { font-size: 18px; }
+  .x { background: var(--card2); border: none; color: var(--ink); width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .sum { overflow-y: auto; padding: 0 16px; flex: 1; }
+  .grp { margin-bottom: 14px; }
+  .grp h3 { margin: 0 0 6px; font-size: 13px; }
+  .grp h3.logo { color: var(--logo); } .grp h3.desen { color: var(--desen); }
+  .mdl { background: var(--bg); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+  .mdl strong { display: block; font-size: 13px; margin-bottom: 4px; }
+  .li { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 14px; }
+  .li .dot { width: 14px; height: 14px; border-width: 1px; }
+  .li span { flex: 1; }
+  .li button { background: none; border: none; color: #f87171; font-size: 18px; cursor: pointer; width: 32px; height: 32px; }
+  .empty { color: var(--mute); text-align: center; padding: 30px 0; }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 16px 14px; }
+  .reset { grid-column: 1 / -1; background: none; border: 1px solid var(--line); color: var(--mute); padding: 11px; }
+  .reset.sure { border-color: #f87171; color: #f87171; }
+  #toast { position: fixed; left: 50%; top: 14px; transform: translate(-50%, -90px); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-weight: 650; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.45); transition: transform .25s; z-index: 20; white-space: nowrap; }
+  #toast.show { transform: translate(-50%, 0); }
+  @media (min-width: 560px) { .models { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="wrap">
+  <header>
+    <h1>Sipariş Formu</h1>
+    <p>Model seç, logo veya desen adetlerini gir, WhatsApp ile gönder.</p>
+  </header>
+
+  <div class="field" id="nameField">
+    <input type="text" id="custName" placeholder="Adınız / Firma adı" autocomplete="organization">
+  </div>
+
+  <h2>1. MODEL SEÇ</h2>
+  <div class="models" id="models"></div>
+
+  <div class="panel">
+    <div class="panel-head"><b id="curModel"></b><span id="curCount">0 Adet</span></div>
+    <div class="tabs">
+      <button class="tab" data-t="logo">LOGO <em id="tc-logo"></em></button>
+      <button class="tab" data-t="desen">DESEN <em id="tc-desen"></em></button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="tot"><b id="grand">0</b> Adet<small id="grandSub">Henüz ürün seçilmedi</small></div>
+    <button class="btn b-main" id="openSheet">Siparişi Gör</button>
+  </div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Sipariş özeti">
+  <div class="grip"></div>
+  <div class="sheet-head"><b>Sipariş Özeti</b><button class="x" id="closeSheet" aria-label="Kapat">✕</button></div>
+  <div class="sum" id="sum"></div>
+  <div class="acts">
+    <button class="btn b-copy" id="copyBtn">Metni Kopyala</button>
+    <a class="btn b-wa" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp ile Gönder</a>
+    <button class="btn reset" id="resetBtn">Siparişi Sıfırla</button>
+  </div>
+</div>
+
+<script>
+{
+const models = [
+  "İPHONE 11", "İPHONE 12-12 PRO", "İPHONE 12 PRO MAX", "İPHONE 13-14",
+  "İPHONE 13 PRO", "İPHONE 13 PRO MAX", "İPHONE 14 PRO", "İPHONE 14-15 PLUS",
+  "İPHONE 14 PRO MAX", "İPHONE 15", "İPHONE 15 PRO", "İPHONE 15 PRO MAX",
+  "İPHONE 16", "İPHONE 16 PRO", "İPHONE 16 PRO MAX", "İPHONE 17",
+  "İPHONE 17-18 PRO", "İPHONE 17-18 PRO MAX"
+];
+
+const logoColors = [
+  { name: "SİYAH", hex: "#111111" },
+  { name: "BEYAZ", hex: "#ffffff" },
+  { name: "BORDO", hex: "#7f1d1d" },
+  { name: "GRİ", hex: "#9ca3af" },
+  { name: "KOYU YEŞİL", hex: "#14532d" },
+  { name: "ASKER YEŞİLİ", hex: "#4d7c0f" },
+  { name: "AÇIK LACİVERT", hex: "#2563eb" },
+  { name: "GECE MAVİSİ", hex: "#1e1b4b" },
+  { name: "ŞEKER PEMBE", hex: "#ec4899" },
+  { name: "TOZ PEMBE", hex: "#fbcfe8" },
+  { name: "BEBE MAVİSİ", hex: "#93c5fd" },
+  { name: "KIRMIZI", hex: "#ef4444" },
+  { name: "KAHVE", hex: "#78350f" },
+  { name: "JEAN BLUE", hex: "#38bdf8" },
+  { name: "MOR", hex: "#9333ea" },
+  { name: "TURUNCU", hex: "#f97316" }
+];
+
+const desens = [
+  "Siyah yıldız", "Siyah leopar", "Siyah fiyonk",
+  "Bordo yıldız", "Bordo leopar", "Bordo fiyonk",
+  "Redbull siyah", "Redbull beyaz", "Redbull bordo", "Redbull mavi",
+  "Ayıcık beyaz", "Patrick beyaz", "Ördek beyaz", "Hello Kitty beyaz",
+  "Mavi stitch bebe mavi", "Spider-man kırmızı", "Deniz yıldızı mavi"
+];
+
+// Desen noktası: isimdeki renk kelimesinden
+const desenHex = n => {
+  const s = n.toLocaleLowerCase("tr");
+  if (s.includes("bebe mavi")) return "#93c5fd";
+  if (s.includes("kırmızı")) return "#ef4444";
+  if (s.includes("bordo")) return "#7f1d1d";
+  if (s.includes("siyah")) return "#111111";
+  if (s.includes("beyaz")) return "#ffffff";
+  if (s.includes("mavi")) return "#3b82f6";
+  return "#64748b";
+};
+
+const items = {
+  logo: logoColors.map(c => ({ name: c.name, hex: c.hex })),
+  desen: desens.map(d => ({ name: d, hex: desenHex(d) }))
+};
+const hexOf = {};
+items.logo.concat(items.desen).forEach(i => hexOf[i.name] = i.hex);
+
+const KEY = "siparisFormu.v2";
+let state = { name: "", model: 0, tab: "logo", data: { logo: {}, desen: {} } };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.data) state = Object.assign(state, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const short = m => m.replace("İPHONE ", "");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sumObj = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+const modelTotal = m => sumObj(state.data.logo[m]) + sumObj(state.data.desen[m]);
+const grandTotal = () => models.reduce((a, m) => a + modelTotal(m), 0);
+const toLatin = s => String(s).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^0-9]/g, "");
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} };
+const pop = el => { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); };
+
+let tt;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function renderModels() {
+  $("models").innerHTML = models.map((m, i) => {
+    const s = short(m), c = modelTotal(m);
+    return `<button class="chip${i === state.model ? " sel" : ""}${c ? " has" : ""}" data-i="${i}"><small>iPhone</small>${esc(s)}<span class="cnt">${c}</span></button>`;
+  }).join("");
+}
+
+function renderList() {
+  const m = models[state.model], t = state.tab, d = state.data[t][m] || {};
+  $("curModel").textContent = m;
+  $("curCount").textContent = `${modelTotal(m)} Adet`;
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  $("tc-logo").textContent = sumObj(state.data.logo[m]) ? `· ${sumObj(state.data.logo[m])}` : "";
+  $("tc-desen").textContent = sumObj(state.data.desen[m]) ? `· ${sumObj(state.data.desen[m])}` : "";
+  $("list").innerHTML = items[t].map((it, i) => {
+    const q = d[it.name] || 0;
+    return `<div class="row${q ? " on" : ""}" data-i="${i}">
+      <div class="name" data-act="add"><span class="dot" style="background:${it.hex}"></span>${esc(it.name)}</div>
+      <div class="ctl">
+        <button class="q" data-act="dec" aria-label="Azalt">−</button>
+        <input class="n" type="text" inputmode="numeric" value="${q}" aria-label="${esc(it.name)} adet">
+        <button class="q" data-act="inc" aria-label="Artır">+</button>
+      </div></div>`;
+  }).join("");
+}
+
+function renderTotals() {
+  const g = grandTotal(), el = $("grand");
+  if (el.textContent !== String(g)) { el.textContent = g; pop(el); }
+  const nModels = models.filter(m => modelTotal(m)).length;
+  $("grandSub").textContent = g ? `${nModels} model` : "Henüz ürün seçilmedi";
+  $("openSheet").classList.toggle("off", !g);
+}
+
+function setQty(i, q) {
+  const m = models[state.model], t = state.tab, name = items[t][i].name;
+  const d = state.data[t][m] = state.data[t][m] || {};
+  if (q > 0) d[name] = q; else delete d[name];
+  if (!Object.keys(d).length) delete state.data[t][m];
+  save();
+  const row = $("list").children[i];
+  row.classList.toggle("on", q > 0);
+  const inp = row.querySelector(".n");
+  if (document.activeElement !== inp) inp.value = q;
+  $("curCount").textContent = `${modelTotal(m)} Adet`;
+  const lt = sumObj(state.data.logo[m]), dt = sumObj(state.data.desen[m]);
+  $("tc-logo").textContent = lt ? `· ${lt}` : "";
+  $("tc-desen").textContent = dt ? `· ${dt}` : "";
+  const chip = $("models").children[state.model];
+  chip.classList.toggle("has", modelTotal(m) > 0);
+  chip.querySelector(".cnt").textContent = modelTotal(m);
+  renderTotals();
+}
+
+function summaryText() {
+  const cust = state.name.trim() || "Belirtilmedi";
+  const lines = [`Sipariş Veren: ${cust}`];
+  [["logo", "LOGO"], ["desen", "DESEN"]].forEach(([t, title]) => {
+    let has = false;
+    models.forEach(m => {
+      const e = Object.entries(state.data[t][m] || {});
+      if (e.length) {
+        if (!has) { lines.push("", title); has = true; }
+        lines.push("", m);
+        e.forEach(([k, v]) => lines.push(`${k}: ${v} Adet`));
+      }
+    });
+  });
+  return lines.join("\n");
+}
+
+function renderSheet() {
+  const g = grandTotal();
+  let html = "";
+  [["logo", "LOGO"], ["desen", "DESEN"]].forEach(([t, title]) => {
+    const ms = models.filter(m => sumObj(state.data[t][m]));
+    if (!ms.length) return;
+    html += `<div class="grp"><h3 class="${t}">${title} · ${ms.reduce((a, m) => a + sumObj(state.data[t][m]), 0)} Adet</h3>`;
+    ms.forEach(m => {
+      html += `<div class="mdl"><strong>${esc(m)}</strong>` + Object.entries(state.data[t][m]).map(([k, v]) =>
+        `<div class="li"><span class="dot" style="background:${hexOf[k] || "#64748b"}"></span><span>${esc(k)}</span><b>${v}</b><button data-t="${t}" data-m="${esc(m)}" data-k="${esc(k)}" aria-label="Sil">×</button></div>`
+      ).join("") + `</div>`;
+    });
+    html += `</div>`;
+  });
+  $("sum").innerHTML = html || `<div class="empty">Henüz ürün seçilmedi</div>`;
+  const text = g ? summaryText() : "";
+  $("copyBtn").classList.toggle("off", !g);
+  $("waBtn").classList.toggle("off", !g);
+  $("waBtn").href = g ? "https://wa.me/?text=" + encodeURIComponent(text) : "#";
+}
+
+function renderAll() { renderModels(); renderList(); renderTotals(); }
+
+// Olaylar
+$("custName").value = state.name;
+$("custName").addEventListener("input", e => { state.name = e.target.value; $("nameField").classList.remove("err"); save(); });
+
+$("models").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  state.model = +b.dataset.i; save(); buzz();
+  renderModels(); renderList();
+});
+
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+  state.tab = b.dataset.t; save(); renderList();
+}));
+
+$("list").addEventListener("click", e => {
+  const a = e.target.closest("[data-act]"); if (!a) return;
+  const i = +a.closest(".row").dataset.i;
+  const m = models[state.model], cur = (state.data[state.tab][m] || {})[items[state.tab][i].name] || 0;
+  const next = a.dataset.act === "dec" ? Math.max(0, cur - 1) : cur + 1;
+  if (next !== cur) { buzz(); setQty(i, next); }
+});
+$("list").addEventListener("input", e => {
+  if (!e.target.classList.contains("n")) return;
+  const q = parseInt(toLatin(e.target.value), 10) || 0;
+  e.target.value = q;
+  setQty(+e.target.closest(".row").dataset.i, q);
+});
+$("list").addEventListener("focusin", e => { if (e.target.classList.contains("n")) e.target.select(); });
+
+const openSheet = () => { renderSheet(); document.body.classList.add("open"); };
+const closeSheet = () => { document.body.classList.remove("open"); $("resetBtn").classList.remove("sure"); $("resetBtn").textContent = "Siparişi Sıfırla"; };
+$("openSheet").addEventListener("click", () => grandTotal() ? openSheet() : toast("Henüz ürün seçilmedi!"));
+$("closeSheet").addEventListener("click", closeSheet);
+$("shade").addEventListener("click", closeSheet);
+
+$("sum").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  const { t, m, k } = b.dataset;
+  delete state.data[t][m][k];
+  if (!Object.keys(state.data[t][m]).length) delete state.data[t][m];
+  save(); buzz(); renderAll(); renderSheet();
+  if (!grandTotal()) closeSheet();
+});
+
+function needName() {
+  if (state.name.trim()) return false;
+  closeSheet(); $("nameField").classList.add("err");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  setTimeout(() => $("custName").focus(), 300);
+  toast("Lütfen adınızı yazın");
+  return true;
+}
+
+$("copyBtn").addEventListener("click", () => {
+  if (!grandTotal() || needName()) return;
+  const text = summaryText();
+  const ok = () => toast("Sipariş metni kopyalandı ✓");
+  const fb = () => {
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); ok(); } catch (e) { toast("Kopyalanamadı"); }
+    ta.remove();
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(fb); else fb();
+});
+
+$("waBtn").addEventListener("click", e => {
+  if (!grandTotal() || needName()) { e.preventDefault(); return; }
+  $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(summaryText());
+});
+
+$("resetBtn").addEventListener("click", () => {
+  const b = $("resetBtn");
+  if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Emin misin? Tekrar dokun"; return; }
+  state.data = { logo: {}, desen: {} }; save();
+  closeSheet(); renderAll(); toast("Sipariş sıfırlandı");
+});
+
+renderAll();
+}
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+</script>
+</body>
+</html>
